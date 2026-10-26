@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cine QRCode - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-purple: #BC13FE;
+            --neon-blue: #00F3FF;
+            --neon-pink: #FF00FF;
+            --neon-green: #39FF14;
+            --neon-yellow: #FFF01F;
+            --dark-bg: #0A0A0F;
+            --darker-bg: #050508;
+            --card-bg: rgba(19, 19, 26, 0.9);
+            --text-primary: #FFFFFF;
+            --text-secondary: #B8B8D1;
+            --glow-purple: 0 0 15px var(--neon-purple);
+            --glow-blue: 0 0 15px var(--neon-blue);
+            --glow-pink: 0 0 15px var(--neon-pink);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Efeitos de fundo animados */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(188, 19, 254, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 243, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255, 0, 255, 0.15) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        /* Linhas de grade animadas */
+        .grid-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(188, 19, 254, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Container principal */
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            z-index: 2;
+            margin: 20px 0;
+        }
+
+        /* Card de login */
+        .login-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px 35px;
+            border: 1px solid rgba(188, 19, 254, 0.3);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                var(--glow-purple);
+            position: relative;
+            overflow: hidden;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Borda animada do card */
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, 
+                var(--neon-purple), 
+                var(--neon-blue), 
+                var(--neon-pink), 
+                var(--neon-purple));
+            border-radius: 27px;
+            z-index: -1;
+            animation: borderGlow 3s linear infinite;
+            background-size: 400% 400%;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Logo */
+        .logo {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: var(--neon-purple);
+            text-shadow: var(--glow-purple);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .logo p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        /* Abas de login/cadastro */
+        .tabs {
+            display: flex;
+            background: rgba(10, 10, 15, 0.7);
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(188, 19, 254, 0.2);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 12px;
+            letter-spacing: 1px;
+        }
+
+        .tab.active {
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-blue));
+            color: white;
+            box-shadow: var(--glow-purple);
+        }
+
+        /* Forms */
+        .form-container {
+            position: relative;
+            min-height: 400px;
+            flex: 1;
+        }
+
+        .form {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .form.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        /* Campos do formulário */
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--neon-blue);
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--neon-purple);
+            font-size: 18px;
+            transition: var(--transition);
+        }
+
+        .input-with-icon input {
+            width: 100%;
+            padding: 18px 20px 18px 55px;
+            background: rgba(10, 10, 15, 0.7);
+            border: 2px solid rgba(188, 19, 254, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            font-family: 'Exo 2', sans-serif;
+            transition: var(--transition);
+        }
+
+        .input-with-icon input:focus {
+            outline: none;
+            border-color: var(--neon-purple);
+            box-shadow: var(--glow-purple);
+        }
+
+        .input-with-icon input:focus + i {
+            color: var(--neon-blue);
+        }
+
+        /* Botão mostrar senha */
+        .password-toggle {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--neon-blue);
+            cursor: pointer;
+            font-size: 18px;
+            transition: var(--transition);
+            padding: 5px;
+        }
+
+        .password-toggle:hover {
+            color: var(--neon-purple);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Botão principal */
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-blue));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--glow-purple), var(--glow-blue);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.1), 
+                transparent);
+            transform: rotate(45deg);
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover::after {
+            animation: shine 1s;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        /* Botão do Google - CORRIGIDO */
+        .google-btn {
+            width: 100%;
+            padding: 16px;
+            background: rgba(10, 10, 15, 0.7);
+            border: 2px solid rgba(0, 243, 255, 0.3);
+            border-radius: 15px;
+            color: var(--neon-blue);
+            font-family: 'Exo 2', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            text-decoration: none;
+        }
+
+        .google-btn:hover {
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--neon-blue);
+            box-shadow: var(--glow-blue);
+            transform: translateY(-2px);
+        }
+
+        .google-btn i {
+            font-size: 20px;
+        }
+
+        /* Divider */
+        .divider {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(188, 19, 254, 0.5), 
+                transparent);
+        }
+
+        .divider span {
+            background: var(--card-bg);
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-left: 4px solid var(--neon-purple);
+            border-radius: 15px;
+            padding: 20px 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            max-width: 350px;
+            transform: translateX(150%);
+            opacity: 0;
+            transition: var(--transition);
+            border: 1px solid rgba(188, 19, 254, 0.3);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.success { border-left-color: var(--neon-green); }
+        .toast.error { border-left-color: #FF416C; }
+        .toast.info { border-left-color: var(--neon-blue); }
+
+        .toast-icon {
+            font-size: 24px;
+        }
+
+        .toast.success .toast-icon { color: var(--neon-green); }
+        .toast.error .toast-icon { color: #FF416C; }
+        .toast.info .toast-icon { color: var(--neon-blue); }
+
+        /* Admin Contact Info */
+        .admin-contact {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(10, 10, 15, 0.5);
+            border-radius: 15px;
+            border: 1px solid rgba(188, 19, 254, 0.2);
+        }
+
+        .admin-contact h4 {
+            color: var(--neon-green);
+            margin-bottom: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+        }
+
+        .admin-contact p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .contact-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .contact-btn {
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .contact-btn.whatsapp {
+            background: linear-gradient(45deg, #25D366, #128C7E);
+            color: white;
+            border: none;
+        }
+
+        .contact-btn.call {
+            background: transparent;
+            color: var(--neon-blue);
+            border: 2px solid rgba(0, 243, 255, 0.3);
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Responsivo */
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+                align-items: flex-start;
+                padding-top: 30px;
+            }
+            
+            .login-card {
+                padding: 30px 25px;
+                min-height: 550px;
+            }
+            
+            .logo-icon {
+                font-size: 40px;
+            }
+            
+            .logo h1 {
+                font-size: 26px;
+            }
+            
+            .input-with-icon input {
+                padding: 16px 20px 16px 50px;
+            }
+            
+            .btn-primary {
+                padding: 16px;
+                font-size: 16px;
+            }
+            
+            .google-btn {
+                padding: 14px;
+                font-size: 14px;
+            }
+            
+            .tabs {
+                margin-bottom: 20px;
+            }
+            
+            .form-group {
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .login-card {
+                padding: 25px 20px;
+            }
+            
+            .tab {
+                padding: 12px;
+                font-size: 14px;
+            }
+            
+            .logo h1 {
+                font-size: 22px;
+            }
+            
+            .google-btn {
+                font-size: 13px;
+                padding: 12px;
+            }
+            
+            .contact-btn {
+                padding: 8px 15px;
+                font-size: 13px;
+            }
+        }
+
+        /* Para telas muito altas */
+        @media (min-height: 800px) {
+            body {
+                align-items: center;
+            }
+            
+            .login-card {
+                min-height: auto;
+            }
+        }
+
+        /* Ajuste para garantir que os botões Google sejam visíveis */
+        .form-container {
+            overflow: visible;
+        }
+        
+        .google-btn {
+            margin-top: auto;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-lines"></div>
+    
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <h1>CINE QRCODE</h1>
+                <p>ACESSO DIGITAL</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" id="loginTab">LOGIN</button>
+                <button class="tab" id="registerTab">CADASTRO</button>
+            </div>
+
+            <div class="form-container">
+                <!-- Formulário de Login -->
+                <form class="form active" id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">E-mail</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">Senha</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="loginPassword" placeholder="Sua senha" required>
+                            <button type="button" class="password-toggle" id="loginPasswordToggle">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        ENTRAR
+                    </button>
+
+                    <div class="divider">
+                        <span>OU</span>
+                    </div>
+
+                    <a href="#" class="google-btn" id="googleLogin">
+                        <i class="fab fa-google"></i>
+                        ENTRAR COM GOOGLE
+                    </a>
+                </form>
+
+                <!-- Formulário de Cadastro -->
+                <form class="form" id="registerForm">
+                    <div class="form-group">
+                        <label for="registerName">Nome Completo</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="registerName" placeholder="Seu nome completo" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerEmail">E-mail</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="registerEmail" placeholder="seu@email.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerPassword">Senha</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="registerPassword" placeholder="Mínimo 6 caracteres" required>
+                            <button type="button" class="password-toggle" id="registerPasswordToggle">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <div style="color: var(--text-secondary); font-size: 12px; text-align: center; padding: 10px;">
+                            Ao continuar, você concorda com nossos 
+                            <a href="#" style="color: var(--neon-blue);">Termos</a> 
+                            e 
+                            <a href="#" style="color: var(--neon-blue);">Política de Privacidade</a>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-user-plus"></i>
+                        CRIAR CONTA
+                    </button>
+
+                    <div class="divider">
+                        <span>OU</span>
+                    </div>
+
+                    <a href="#" class="google-btn" id="googleRegister">
+                        <i class="fab fa-google"></i>
+                        CADASTRAR COM GOOGLE
+                    </a>
+                </form>
+            </div>
+
+            <!-- Informações de Contacto do Admin -->
+            <div class="admin-contact">
+                <h4>PRECISA DE AJUDA?</h4>
+                <p>Se tiver problemas com pagamento ou acesso, contacte o administrador:</p>
+                <div class="contact-buttons">
+                    <a href="https://wa.me/258835189850" target="_blank" class="contact-btn whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                        WhatsApp
+                    </a>
+                    <a href="tel:+258835189850" class="contact-btn call">
+                        <i class="fas fa-phone"></i>
+                        Ligar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js" defer></script>
+</body>
+</html>

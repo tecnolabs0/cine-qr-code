@@ -1,0 +1,16 @@
+
+node_modules/
+.env
+.env.*
+!.env.example
+
+data/
+uploads/
+*.sqlite
+*.sqlite3
+*.db
+
+coverage/
+npm-debug.log*
+.DS_Store
+Thumbs.db
